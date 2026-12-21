@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uttar Pradesh — Own Tax Revenue Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --org: #D85C00;
+  --org2: #F07820;
+  --org3: #FFB067;
+  --org4: #FFF0E4;
+  --org5: #FFF8F2;
+  --dark: #1A1208;
+  --ink: #2D1F0E;
+  --ink2: #5C4433;
+  --ink3: #9C7A60;
+  --border: #EDD8C8;
+  --surface: #FFFAF6;
+  --white: #FFFFFF;
+  --success: #1A7A4A;
+  --danger: #C0392B;
+  --warn: #D97B00;
+  --rad: 10px;
+  --rad-lg: 16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+
+/* NAV */
+.topbar{background:var(--dark);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-brand .dot{width:10px;height:10px;border-radius:50%;background:var(--org2)}
+.topbar-brand span{color:#fff;font-size:13px;font-weight:600;letter-spacing:.3px}
+.nav-tabs{display:flex;gap:2px}
+.nav-tab{padding:6px 14px;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);border:none;background:transparent;cursor:pointer;border-radius:6px;transition:all .15s}
+.nav-tab:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-tab.active{color:#fff;background:var(--org)}
+.btn-dl{padding:6px 14px;background:var(--org2);color:#fff;font-size:12px;font-weight:600;border:none;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background .15s}
+.btn-dl:hover{background:var(--org)}
+
+/* HEADER */
+.state-header{background:linear-gradient(135deg,var(--dark) 0%,#3D2010 60%,#6B3015 100%);padding:2.5rem 2rem 2rem;position:relative;overflow:hidden}
+.state-header::before{content:'';position:absolute;right:-60px;top:-60px;width:300px;height:300px;border-radius:50%;background:rgba(248,120,32,.08)}
+.state-header::after{content:'';position:absolute;right:80px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:rgba(216,92,0,.06)}
+.state-header-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
+.state-hdr-text{flex:1;min-width:0}
+.state-hdr-logo{flex-shrink:0;display:flex;align-items:center;justify-content:flex-end}
+.state-eyebrow{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--org3);margin-bottom:8px}
+.state-title{font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:6px}
+.state-subtitle{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:1.5rem}
+.header-kpis{display:flex;gap:2rem;flex-wrap:wrap}
+.hkpi{border-left:2px solid var(--org2);padding-left:12px}
+.hkpi-val{font-size:22px;font-weight:700;color:#fff;line-height:1}
+.hkpi-lbl{font-size:10px;font-weight:500;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+
+/* PAGES */
+.page{display:none;padding:1.5rem 2rem;max-width:1200px;margin:0 auto}
+.page.active{display:block}
+
+/* SECTION */
+.section-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';width:3px;height:16px;background:var(--org);border-radius:2px;display:inline-block}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rad-lg);padding:16px;position:relative;overflow:hidden;transition:box-shadow .15s,transform .12s}
+.kpi-card:hover{box-shadow:0 4px 20px rgba(216,92,0,.12);transform:translateY(-2px)}
+.kpi-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rad-lg) var(--rad-lg) 0 0}
+.kpi-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;background:var(--org4)}
+.kpi-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--ink3);margin-bottom:4px}
+.kpi-value{font-size:22px;font-weight:700;color:var(--ink);line-height:1}
+.kpi-sub{font-size:11px;color:var(--ink3);margin-top:5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.pill-up{background:#E8F5EE;color:#1A7A4A}
+.pill-dn{background:#FDECEA;color:#C0392B}
+.pill-neu{background:var(--org4);color:var(--org)}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--rad-lg);padding:18px 20px;margin-bottom:1rem}
+.card-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:2px}
+.card-sub{font-size:11px;color:var(--ink3);margin-bottom:14px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* CONTROLS */
+.ctrl-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.ctrl-group{display:flex;align-items:center;gap:6px}
+.ctrl-label{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+select{font-size:12px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--white);color:var(--ink);font-family:inherit;cursor:pointer;outline:none;transition:border-color .15s}
+select:focus{border-color:var(--org2)}
+.divider{width:1px;height:24px;background:var(--border)}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2)}
+.leg-swatch{width:12px;height:4px;border-radius:2px;display:inline-block}
+
+/* EXEC SUMMARY */
+.exec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem}
+.exec-stat{background:var(--white);border:1px solid var(--border);border-radius:var(--rad);padding:16px;text-align:center}
+.exec-stat .num{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--org);line-height:1}
+.exec-stat .lbl{font-size:11px;color:var(--ink3);margin-top:4px}
+.insight-box{background:var(--org4);border:1px solid #F0CDB0;border-radius:var(--rad);padding:14px 16px;margin-bottom:10px}
+.insight-box h4{font-size:12px;font-weight:700;color:var(--org);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.insight-box p{font-size:12px;color:var(--ink2);line-height:1.6}
+.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.5rem}
+.tl-year{background:var(--white);border:1px solid var(--border);border-radius:var(--rad);padding:10px;text-align:center;position:relative}
+.tl-year .yr{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.tl-year .pct{font-size:20px;font-weight:800;font-family:'Playfair Display',serif}
+.tl-year .sub{font-size:9px;color:var(--ink3);margin-top:2px}
+.tl-year.best{border-color:var(--success);background:#F0FFF6}
+.tl-year.worst{border-color:var(--danger);background:#FFF2F2}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{background:var(--org4);color:var(--ink);font-weight:700;padding:8px 10px;text-align:right;font-size:10px;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--border)}
+.data-table th:first-child{text-align:left}
+.data-table td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--border);color:var(--ink2)}
+.data-table td:first-child{text-align:left;font-weight:600;color:var(--ink)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--org5)}
+.data-table .total-row td{font-weight:700;color:var(--org);border-top:2px solid var(--border);background:var(--org4)}
+.pct-cell{font-weight:700}
+.pct-hi{color:var(--success)}
+.pct-med{color:var(--org)}
+.pct-lo{color:var(--danger)}
+.table-wrap{overflow-x:auto;border-radius:var(--rad);border:1px solid var(--border)}
+
+/* DEEP DIVE */
+.dept-selector{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.2rem}
+.dept-btn{padding:6px 14px;font-size:11px;font-weight:600;border:1px solid var(--border);border-radius:20px;background:var(--white);color:var(--ink3);cursor:pointer;transition:all .15s}
+.dept-btn:hover{border-color:var(--org2);color:var(--org)}
+.dept-btn.active{background:var(--org);border-color:var(--org);color:#fff}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.2rem}
+.mini-stat{background:var(--org4);border-radius:var(--rad);padding:12px 14px}
+.mini-stat .ms-val{font-size:18px;font-weight:700;color:var(--ink)}
+.mini-stat .ms-lbl{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.progress-bar{height:6px;background:#EDD8C8;border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;background:var(--org);transition:width .4s}
+
+/* COMPARE */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.2rem}
+.cmp-year-card{background:var(--white);border:1px solid var(--border);border-radius:var(--rad-lg);padding:16px}
+.cmp-year-card .cmp-yr{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--org);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--org5);font-size:12px}
+.cmp-row:last-child{border-bottom:none;font-weight:700;color:var(--org);padding-top:8px}
+.note-text{font-size:10px;color:var(--ink3);padding:10px 0;border-top:1px solid var(--border);margin-top:10px;line-height:1.6}
+
+/* COMBO CHART */
+.combo-wrap{position:relative;height:320px}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .kpi-grid,.exec-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col,.three-col{grid-template-columns:1fr}
+  .timeline{grid-template-columns:repeat(3,1fr)}
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .compare-grid{grid-template-columns:1fr}
+  .state-title{font-size:24px}
+}
+@media(max-width:480px){
+  .kpi-grid,.exec-grid{grid-template-columns:1fr}
+  .nav-tabs{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topbar">
+  <div class="topbar-brand">
+    <div class="dot"></div>
+    <span>UP Finance Department</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('overview')">Overview</button>
+    <button class="nav-tab" onclick="showPage('executive')">Executive Summary</button>
+    <button class="nav-tab" onclick="showPage('compare')">Year Compare</button>
+    <button class="nav-tab" onclick="showPage('deepdive')">Dept. Deep Dive</button>
+    <button class="nav-tab" onclick="showPage('combo')">OTR Combo Chart</button>
+  </div>
+  <button class="btn-dl" onclick="downloadHTML()">⬇ Download</button>
+</nav>
+
+<!-- STATE HEADER -->
+<div class="state-header">
+  <div class="state-header-inner">
+    <div class="state-hdr-text">
+      <div class="state-eyebrow">State Finance · Own Tax Revenue Analysis · ₹ Crore</div>
+      <div class="state-title">Uttar Pradesh — Own Tax Revenue</div>
+      <div class="state-subtitle">Budget Estimates · Actual Receipts · % Achievement &nbsp;|&nbsp; 2017-18 to 2026-27 (Till November,2026)</div>
+      <div class="header-kpis" id="headerKpis"></div>
+    </div>
+    <div class="state-hdr-logo" >
+      <img src="logo.png" alt="Circular Uttar Pradesh Government seal with the state emblem, shown in white against a dark blue header" style="
+    display: flex;
+  align-items: center;
+  justify-content: space-between;
+    height: 128px;
+    width: 128px;
+    object-fit: contain;
+    background-color: white;
+    border-radius: 50%;
+    padding: 4px;
+    display: block;
+    margin-left: auto;
+  "
+>
+  </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: OVERVIEW =================== -->
+<div class="page active" id="page-overview">
+  <br>
+  <div class="ctrl-row">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Year</span>
+      <select id="ovYearSel" onchange="renderOverview()"></select>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="ovKpiGrid"></div>
+
+  <div class="section-title">Revenue Trend — All Departments (2017-18 to 2025-26)</div>
+  <div class="card">
+    <div class="legend-row">
+      <div class="leg-item"><span class="leg-swatch" style="background:#D85C00"></span>Budget Estimate</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#F07820;border-top:2px dashed #F07820;height:0;width:18px"></span>Actual Receipts</div>
+    </div>
+    <div style="position:relative;height:230px"><canvas id="trendChart" role="img" aria-label="Line chart: Total OTR budget vs actuals 2017-18 to 2025-26"></canvas></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Department Breakdown</div>
+      <div class="card-sub" id="deptChartSub">Budget estimate vs actual receipts (₹ Crore)</div>
+      <div style="position:relative;height:240px"><canvas id="deptChart" role="img" aria-label="Grouped bar chart department breakdown"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Achievement Rate by Department</div>
+      <div class="card-sub">% achievement vs budget for selected year</div>
+      <div style="position:relative;height:240px"><canvas id="achChart" role="img" aria-label="Horizontal bar chart % achievement"></canvas></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Year-on-Year Growth — Actual Receipts</div>
+      <div class="card-sub">Total OTR growth % vs previous year</div>
+      <div style="position:relative;height:170px"><canvas id="growthChart" role="img" aria-label="Bar chart YoY growth"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Budget vs Actual Gap (₹ Crore)</div>
+      <div class="card-sub">Shortfall from budget estimate — Total OTR</div>
+      <div style="position:relative;height:170px"><canvas id="gapChart" role="img" aria-label="Bar chart budget gap"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">GST · VAT · Trade Tax — Comparison Trend</div>
+    <div class="card-sub">Actual receipts across key trade tax sub-heads (₹ Crore)</div>
+    <div class="legend-row">
+      <div class="leg-item"><span class="leg-swatch" style="background:#D85C00"></span>Trade Tax (Total)</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#1A7A4A"></span>GST</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#1565C0"></span>VAT</div>
+    </div>
+    <div style="position:relative;height:200px"><canvas id="gstVatChart" role="img" aria-label="Line chart GST VAT Trade Tax trend"></canvas></div>
+  </div>
+
+  <div class="section-title">Department-wise Data Table — Selected Year</div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table" id="ovTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: EXECUTIVE SUMMARY =================== -->
+<div class="page" id="page-executive">
+  <br>
+  <div class="section-title">10-Year Performance at a Glance</div>
+
+  <div class="exec-grid" id="execStats"></div>
+
+  <div class="section-title">Year-wise Achievement Rate — Total OTR</div>
+  <div class="timeline" id="execTimeline"></div>
+
+  <div class="two-col">
+    <div>
+      <div class="insight-box">
+        <h4>🏆 Peak Year</h4>
+        <p>2018-19 recorded the highest achievement rate at <strong>97.9%</strong>, driven by strong Excise collections (104%) and VAT outperformance (108%), the only year VAT exceeded its budget estimate.</p>
+      </div>
+      <div class="insight-box">
+        <h4>⚠️ COVID-19 Impact</h4>
+        <p>2020-21 saw the sharpest drop — total achievement fell to <strong>72.2%</strong>, with Land Revenue at just 34.7% and Energy at 37.3%. Overall collections fell ₹46,124 Cr below budget.</p>
+      </div>
+      <div class="insight-box">
+        <h4>📈 Revenue Growth</h4>
+        <p>Total OTR grew from ₹97,393 Cr (2017-18) to ₹2,21,885 Cr (2025-26), representing a <strong>127.8% absolute increase</strong> and a CAGR of approximately <strong>10.8%</strong> over 8 completed years.</p>
+      </div>
+      <div class="insight-box">
+        <h4>🎯 GST Transition</h4>
+        <p>Post-GST implementation (2017-18), the GST component grew from ₹25,374 Cr to ₹82,545 Cr by 2025-26 (+225%), becoming the single largest revenue driver within Trade Tax, far exceeding the legacy VAT component.</p>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Dept. share in Total OTR — 2024-25</div>
+        <div class="card-sub">Actual receipts composition</div>
+        <div style="position:relative;height:220px"><canvas id="execPie" role="img" aria-label="Pie chart department share 2024-25"></canvas></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-title">Budget vs Actual — Full Period</div>
+        <div class="card-sub">₹ Crore (excluding 2026-27 provisional)</div>
+        <div style="position:relative;height:180px"><canvas id="execBar" role="img" aria-label="Bar chart all years BE vs Actual"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Complete Data Table — All Years · All Departments</div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table" id="fullTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: YEAR COMPARE =================== -->
+<div class="page" id="page-compare">
+  <br>
+  <div class="ctrl-row">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Year 1</span>
+      <select id="cmpYear1" onchange="renderCompare()"></select>
+    </div>
+    <div class="divider"></div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Year 2</span>
+      <select id="cmpYear2" onchange="renderCompare()"></select>
+    </div>
+  </div>
+
+  <div class="compare-grid" id="cmpCards"></div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Actual Receipts — Side by Side (₹ Crore)</div>
+      <div class="card-sub">All departments comparison</div>
+      <div style="position:relative;height:280px"><canvas id="cmpBar" role="img" aria-label="Grouped bar comparison two years actuals"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Achievement Rate Comparison (%)</div>
+      <div class="card-sub">% vs budget estimate — both years</div>
+      <div style="position:relative;height:280px"><canvas id="cmpAch" role="img" aria-label="Grouped bar achievement comparison"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Variance Analysis — Actual Receipts Change (₹ Crore)</div>
+    <div class="card-sub">Positive = growth, Negative = decline</div>
+    <div style="position:relative;height:200px"><canvas id="cmpDiff" role="img" aria-label="Bar chart variance in actuals between two years"></canvas></div>
+  </div>
+
+  <div class="section-title">Department-wise Comparison Table</div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table" id="cmpTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: DEPT DEEP DIVE =================== -->
+<div class="page" id="page-deepdive">
+  <br>
+  <div class="dept-selector" id="deptSelector"></div>
+  <div class="stat-row" id="deptStats"></div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title" id="ddChartTitle">Budget Estimate vs Actual Receipts</div>
+      <div class="card-sub">₹ Crore — all 10 years</div>
+      <div style="position:relative;height:240px"><canvas id="ddBar" role="img" aria-label="Bar chart department BE vs actual"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">% Achievement Trend</div>
+      <div class="card-sub">Year-wise achievement rate</div>
+      <div style="position:relative;height:240px"><canvas id="ddPct" role="img" aria-label="Line chart achievement percentage trend"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Year-on-Year Growth — Actual Receipts</div>
+    <div class="card-sub">% change vs previous year</div>
+    <div style="position:relative;height:180px"><canvas id="ddGrowth" role="img" aria-label="Bar chart department YoY growth"></canvas></div>
+  </div>
+
+  <div class="section-title">Department Full Data Table</div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table" id="ddTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: COMBO CHART =================== -->
+<div class="page" id="page-combo">
+  <br>
+  <div class="ctrl-row">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Department</span>
+      <select id="comboDeptSel" onchange="renderCombo()"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title" id="comboTitle">Total Own Tax Revenue — Budget, Actuals & Achievement</div>
+    <div class="card-sub">Dual-axis combo: bars = ₹ Crore (left axis) · line = % achievement (right axis)</div>
+    <div class="legend-row">
+      <div class="leg-item"><span class="leg-swatch" style="background:#D85C00"></span>Budget Estimate</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#F07820"></span>Actual Receipts</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#1A7A4A"></span>% Achievement (line)</div>
+    </div>
+    <div class="combo-wrap"><canvas id="comboChart" role="img" aria-label="Combo chart BE Actuals and achievement"></canvas></div>
+  </div>
+
+  <div class="three-col" id="comboStats"></div>
+
+  <div class="section-title">Full Data Table — Selected Department</div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table" id="comboTable"></table>
+    </div>
+  </div>
+</div>
+
+<script>
+const RAW = {
+  "Trade Tax":[{y:"2017-18",be:65000,act:56486.48,pct:87.0},{y:"2018-19",be:71500,act:69905.87,pct:97.8},{y:"2019-20",be:77640.1,act:67749.54,pct:87.3},{y:"2020-21",be:91568,act:64987.08,pct:71.0},{y:"2021-22",be:104385,act:81652.29,pct:78.2},{y:"2022-23",be:124477.05,act:96120.08,pct:77.2},{y:"2023-24",be:150000,act:106272.44,pct:70.8},{y:"2024-25",be:156981.89,act:114969.49,pct:73.2},{y:"2025-26",be:175725,act:115574.19,pct:65.8},{y:"2026-27",be:198071,act:86361,pct:43.6}],
+  "GST":[{y:"2017-18",be:28602.7,act:25373.96,pct:88.7},{y:"2018-19",be:49422,act:46108.03,pct:93.3},{y:"2019-20",be:52980.1,act:47232.41,pct:89.2},{y:"2020-21",be:63281,act:42860.03,pct:67.7},{y:"2021-22",be:73285,act:54594.12,pct:74.5},{y:"2022-23",be:88264.31,act:64140.91,pct:72.7},{y:"2023-24",be:108212,act:75146.62,pct:69.4},{y:"2024-25",be:114248.73,act:82871.87,pct:72.5},{y:"2025-26",be:130425,act:82545.28,pct:63.3},{y:"2026-27",be:149956,act:64012,pct:42.6}],
+  "VAT":[{y:"2017-18",be:36397.3,act:31112.52,pct:85.5},{y:"2018-19",be:22078,act:23797.84,pct:107.8},{y:"2019-20",be:24660,act:20517.13,pct:83.2},{y:"2020-21",be:28287,act:22127.06,pct:78.2},{y:"2021-22",be:31100,act:27058.17,pct:87.0},{y:"2022-23",be:36212.74,act:31979.16,pct:88.3},{y:"2023-24",be:41788,act:31125.82,pct:74.5},{y:"2024-25",be:42733.16,act:32097.62,pct:75.1},{y:"2025-26",be:45300,act:33028.91,pct:72.9},{y:"2026-27",be:48115,act:22349,pct:46.4}],
+  "Excise":[{y:"2017-18",be:20593.23,act:17320.27,pct:84.1},{y:"2018-19",be:23000,act:23926.66,pct:104.0},{y:"2019-20",be:31517.41,act:27324.76,pct:86.7},{y:"2020-21",be:37500,act:30061.21,pct:80.2},{y:"2021-22",be:41500,act:36319.63,pct:87.5},{y:"2022-23",be:49152.46,act:41252.71,pct:83.9},{y:"2023-24",be:58000,act:45570.75,pct:78.6},{y:"2024-25",be:58307.56,act:52574.63,pct:90.2},{y:"2025-26",be:63000,act:57722.32,pct:91.6},{y:"2026-27",be:71278,act:39105,pct:54.8}],
+  "Stamps & Reg":[{y:"2017-18",be:17458.34,act:13397.57,pct:76.7},{y:"2018-19",be:18000,act:15733.03,pct:87.4},{y:"2019-20",be:19179.07,act:16069.8,pct:83.8},{y:"2020-21",be:23197,act:16475.24,pct:71.0},{y:"2021-22",be:25500,act:20048.26,pct:78.6},{y:"2022-23",be:29692.12,act:24843.7,pct:83.7},{y:"2023-24",be:34560,act:26961.2,pct:78.0},{y:"2024-25",be:35651.93,act:30198.07,pct:84.7},{y:"2025-26",be:38150,act:32599.37,pct:85.5},{y:"2026-27",be:43802,act:23650,pct:54.0}],
+  "Transport":[{y:"2017-18",be:5481.2,act:6403.69,pct:116.8},{y:"2018-19",be:7400,act:6930.02,pct:93.6},{y:"2019-20",be:7863.42,act:7714.88,pct:98.1},{y:"2020-21",be:8650,act:6482.65,pct:74.9},{y:"2021-22",be:9350,act:7775.82,pct:83.2},{y:"2022-23",be:10887.11,act:9059.49,pct:83.2},{y:"2023-24",be:12672,act:11205.2,pct:88.4},{y:"2024-25",be:12504.73,act:11043.5,pct:88.3},{y:"2025-26",be:14000,act:12479.22,pct:89.1},{y:"2026-27",be:15808,act:9671,pct:61.2}],
+  "Energy":[{y:"2017-18",be:1500,act:2124.13,pct:141.6},{y:"2018-19",be:2000,act:2978.22,pct:148.9},{y:"2019-20",be:3120,act:3452.5,pct:110.7},{y:"2020-21",be:4250,act:1586.7,pct:37.3},{y:"2021-22",be:4750,act:1365.78,pct:28.8},{y:"2022-23",be:5530.88,act:2519.44,pct:45.5},{y:"2023-24",be:6440,act:2711.84,pct:42.1},{y:"2024-25",be:5776.94,act:3038.21,pct:52.6},{y:"2025-26",be:3500,act:3184.98,pct:91.0},{y:"2026-27",be:4715,act:1335,pct:28.3}],
+  "Land Revenue":[{y:"2017-18",be:706.04,act:1336.46,pct:189.3},{y:"2018-19",be:800,act:631.24,pct:78.9},{y:"2019-20",be:856,act:503.62,pct:58.8},{y:"2020-21",be:856,act:297.18,pct:34.7},{y:"2021-22",be:860,act:192.79,pct:22.4},{y:"2022-23",be:915.38,act:284.94,pct:31.1},{y:"2023-24",be:962,act:404.74,pct:42.1},{y:"2024-25",be:862.95,act:413.83,pct:47.9},{y:"2025-26",be:625,act:325.02,pct:52.0},{y:"2026-27",be:817,act:416,pct:51.0}],
+  "Total":[{y:"2017-18",be:111501.9,act:97393.0,pct:87.3},{y:"2018-19",be:122700,act:120121.85,pct:97.9},{y:"2019-20",be:140176,act:122825.83,pct:87.6},{y:"2020-21",be:166021,act:119897.3,pct:72.2},{y:"2021-22",be:186345,act:147367.74,pct:79.1},{y:"2022-23",be:220655,act:174087.14,pct:78.9},{y:"2023-24",be:262634,act:193129.34,pct:73.5},{y:"2024-25",be:270086,act:212243.16,pct:78.6},{y:"2025-26",be:295000,act:221885.11,pct:75.2},{y:"2026-27",be:334491,act:160538,pct:48.0}]
+};
+
+const YEARS = RAW["Total"].map(d=>d.y);
+const DEPTS_MAIN = ["Trade Tax","GST","VAT","Excise","Stamps & Reg","Transport","Energy","Land Revenue"];
+const ALL_DEPTS = [...DEPTS_MAIN,"Total"];
+const COMBO_DEPTS = ["Total","Trade Tax","GST","VAT","Excise","Stamps & Reg","Transport","Energy","Land Revenue"];
+
+const C = {org:"#D85C00",org2:"#F07820",org3:"#FFB067",green:"#1A7A4A",blue:"#1565C0",purple:"#6A1B9A",teal:"#00695C",red:"#C0392B",gray:"#9C7A60"};
+const DEPT_COLORS = [C.org,C.green,C.blue,C.org2,C.purple,C.teal,C.red,C.gray];
+
+let charts = {};
+let activeDept = "Trade Tax";
+
+function fi(n){if(n==null)return "—";return Number(n).toLocaleString('en-IN',{maximumFractionDigits:0});}
+function fp(n){if(n==null)return "—";return n.toFixed(1)+"%";}
+function fk(n){if(n==null)return "—";if(n>=100000)return (n/100000).toFixed(1)+"L";if(n>=1000)return (n/1000).toFixed(1)+"K";return n.toFixed(0);}
+function pctClass(p){if(p==null)return "";return p>=90?"pct-hi":p>=70?"pct-med":"pct-lo";}
+function destroyC(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+const gc="#e8d8cc",tc="#5C4433",mc="#9C7A60";
+
+function populateSelects(){
+  ["ovYearSel"].forEach(id=>{
+    const s=document.getElementById(id);
+    YEARS.forEach(y=>{const o=document.createElement("option");o.value=y;o.textContent=y;if(y==="2024-25")o.selected=true;s.appendChild(o);});
+  });
+  ["cmpYear1","cmpYear2"].forEach((id,i)=>{
+    const s=document.getElementById(id);
+    YEARS.forEach((y,j)=>{const o=document.createElement("option");o.value=y;o.textContent=y;if(i===0&&j===7)o.selected=true;if(i===1&&j===8)o.selected=true;s.appendChild(o);});
+  });
+  const cs=document.getElementById("comboDeptSel");
+  COMBO_DEPTS.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent=d;if(d==="Total")o.selected=true;cs.appendChild(o);});
+}
+
+function buildHeaderKpis(){
+  const d=RAW["Total"];
+  const last=d[8];
+  const first=d[0];
+  const cagr=((Math.pow(last.act/first.act,1/8)-1)*100).toFixed(1);
+  document.getElementById("headerKpis").innerHTML=`
+    <div class="hkpi"><div class="hkpi-val">₹${fi(last.act)} Cr</div><div class="hkpi-lbl">2025-26 Actual OTR</div></div>
+    <div class="hkpi"><div class="hkpi-val">${last.pct.toFixed(1)}%</div><div class="hkpi-lbl">2025-26 Achievement</div></div>
+    <div class="hkpi"><div class="hkpi-val">${cagr}%</div><div class="hkpi-lbl">CAGR (2017-25)</div></div>
+    <div class="hkpi"><div class="hkpi-val">₹${fi(RAW["Total"][9].be)} Cr</div><div class="hkpi-lbl">2026-27 Budget Target</div></div>
+  `;
+}
+
+function renderOverview(){
+  const yr=document.getElementById("ovYearSel").value;
+  const yi=YEARS.indexOf(yr);
+  const tot=RAW["Total"][yi];
+  const prev=yi>0?RAW["Total"][yi-1]:null;
+  const grw=prev&&prev.act>0?((tot.act-prev.act)/prev.act*100).toFixed(1):null;
+  const topD=DEPTS_MAIN.reduce((a,d)=>RAW[d][yi].act>(RAW[a]?.[yi]?.act??0)?d:a,DEPTS_MAIN[0]);
+  const bestA=DEPTS_MAIN.reduce((a,d)=>RAW[d][yi].pct>(RAW[a]?.[yi]?.pct??0)?d:a,DEPTS_MAIN[0]);
+
+  document.getElementById("ovKpiGrid").innerHTML=[
+    {icon:"💰",lbl:"Budget Estimate",val:"₹"+fi(tot.be)+" Cr",sub:yr,pill:null,ac:"#D85C00"},
+    {icon:"✅",lbl:"Actual Receipts",val:"₹"+fi(tot.act)+" Cr",sub:"Realised",pill:grw?{t:(+grw>0?"▲ ":"▼ ")+Math.abs(grw)+"%",up:+grw>0}:null,ac:"#F07820"},
+    {icon:"🎯",lbl:"% Achievement",val:tot.pct.toFixed(1)+"%",sub:"vs budget",pill:{t:tot.pct>=80?"On Track":tot.pct>=60?"Moderate":"Low",up:tot.pct>=80,neu:tot.pct>=60&&tot.pct<80},ac:"#FFB067"},
+    {icon:"🏆",lbl:"Top Contributor",val:topD,sub:"Highest actual receipts",pill:{t:"₹"+fk(RAW[topD][yi].act)+" Cr",up:true},ac:"#1A7A4A"},
+    {icon:"📈",lbl:"Best Achievement",val:bestA,sub:fp(RAW[bestA][yi].pct)+" of budget",pill:{t:RAW[bestA][yi].pct.toFixed(1)+"%",up:true},ac:"#1565C0"},
+    {icon:"📉",lbl:"Revenue Gap",val:"₹"+fi(tot.be-tot.act)+" Cr",sub:"Shortfall from BE",pill:{t:((tot.be-tot.act)/tot.be*100).toFixed(1)+"% of BE",up:false},ac:"#C0392B"},
+  ].map(k=>`<div class="kpi-card"><div class="kpi-accent" style="background:${k.ac}"></div><div class="kpi-icon">${k.icon}</div><div class="kpi-label">${k.lbl}</div><div class="kpi-value">${k.val}</div><div class="kpi-sub"><span>${k.sub}</span>${k.pill?`<span class="pill ${k.pill.neu?"pill-neu":k.pill.up?"pill-up":"pill-dn"}">${k.pill.t}</span>`:""}</div></div>`).join("");
+
+  document.getElementById("deptChartSub").textContent=`Budget estimate vs actual receipts — ${yr} (₹ Crore)`;
+
+  renderTrendChart();
+  renderDeptChartOV(yr,yi);
+  renderAchChartOV(yr,yi);
+  renderGrowthChart();
+  renderGapChart();
+  renderGstVatChart();
+  renderOvTable(yr,yi);
+}
+
+function renderTrendChart(){
+  destroyC("trend");
+  const labels=YEARS.slice(0,-1);
+  const be=labels.map(y=>RAW["Total"][YEARS.indexOf(y)].be);
+  const act=labels.map(y=>RAW["Total"][YEARS.indexOf(y)].act);
+  charts["trend"]=new Chart(document.getElementById("trendChart"),{type:"line",data:{labels,datasets:[
+    {label:"Budget Estimate",data:be,borderColor:C.org,backgroundColor:"rgba(216,92,0,.07)",borderWidth:2.5,pointRadius:4,pointBackgroundColor:C.org,tension:.35,fill:true},
+    {label:"Actual Receipts",data:act,borderColor:C.org2,backgroundColor:"transparent",borderWidth:2.5,borderDash:[5,4],pointRadius:4,pointBackgroundColor:C.org2,tension:.35}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" ₹"+fi(c.raw)+" Cr"}}},scales:{x:{ticks:{font:{size:10},color:mc,maxRotation:40},grid:{color:gc}},y:{ticks:{font:{size:10},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc}}}}});
+}
+
+function renderDeptChartOV(yr,yi){
+  destroyC("dept");
+  const labels=DEPTS_MAIN;
+  const be=labels.map(d=>RAW[d][yi].be);
+  const act=labels.map(d=>RAW[d][yi].act);
+  charts["dept"]=new Chart(document.getElementById("deptChart"),{type:"bar",data:{labels,datasets:[
+    {label:"Budget Estimate",data:be,backgroundColor:"rgba(216,92,0,.25)",borderColor:C.org,borderWidth:1.5,borderRadius:4},
+    {label:"Actual Receipts",data:act,backgroundColor:C.org2,borderColor:"#D06010",borderWidth:1,borderRadius:4}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" ₹"+fi(c.raw)+" Cr"}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:35},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc}}}}});
+}
+
+function renderAchChartOV(yr,yi){
+  destroyC("ach");
+  const labels=DEPTS_MAIN;
+  const vals=labels.map(d=>RAW[d][yi].pct);
+  const bgs=vals.map(v=>v>=90?C.green:v>=70?C.org:C.red);
+  charts["ach"]=new Chart(document.getElementById("achChart"),{type:"bar",data:{labels,datasets:[{label:"Achievement %",data:vals,backgroundColor:bgs,borderRadius:4,borderWidth:0}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(1)+"%"}}},scales:{x:{min:0,max:Math.min(220,Math.max(...vals)+30),ticks:{font:{size:9},color:mc,callback:v=>v+"%"},grid:{color:gc}},y:{ticks:{font:{size:9},color:mc},grid:{display:false}}}}});
+}
+
+function renderGrowthChart(){
+  destroyC("growth");
+  const yrs=YEARS.slice(1,-1);
+  const vals=yrs.map((y)=>{const cur=RAW["Total"][YEARS.indexOf(y)].act,prv=RAW["Total"][YEARS.indexOf(y)-1].act;return +((cur-prv)/prv*100).toFixed(1);});
+  charts["growth"]=new Chart(document.getElementById("growthChart"),{type:"bar",data:{labels:yrs,datasets:[{label:"YoY Growth %",data:vals,backgroundColor:vals.map(v=>v>=0?C.org:C.red),borderRadius:3,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(1)+"%"}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:40},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>v+"%"},grid:{color:gc}}}}});
+}
+
+function renderGapChart(){
+  destroyC("gap");
+  const labels=YEARS.slice(0,-1);
+  const vals=labels.map(y=>{const d=RAW["Total"][YEARS.indexOf(y)];return+(d.be-d.act).toFixed(0);});
+  charts["gap"]=new Chart(document.getElementById("gapChart"),{type:"bar",data:{labels,datasets:[{label:"Shortfall",data:vals,backgroundColor:"rgba(216,92,0,.55)",borderColor:C.org,borderWidth:1,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>"₹"+fi(c.raw)+" Cr"}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:40},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc}}}}});
+}
+
+function renderGstVatChart(){
+  destroyC("gvt");
+  const labels=YEARS.slice(0,-1);
+  const tt=labels.map(y=>RAW["Trade Tax"][YEARS.indexOf(y)].act);
+  const gst=labels.map(y=>RAW["GST"][YEARS.indexOf(y)].act);
+  const vat=labels.map(y=>RAW["VAT"][YEARS.indexOf(y)].act);
+  charts["gvt"]=new Chart(document.getElementById("gstVatChart"),{type:"line",data:{labels,datasets:[
+    {label:"Trade Tax",data:tt,borderColor:C.org,backgroundColor:"transparent",borderWidth:2.5,pointRadius:4,pointBackgroundColor:C.org,tension:.3},
+    {label:"GST",data:gst,borderColor:C.green,backgroundColor:"transparent",borderWidth:2,borderDash:[4,3],pointRadius:3,pointBackgroundColor:C.green,tension:.3},
+    {label:"VAT",data:vat,borderColor:C.blue,backgroundColor:"transparent",borderWidth:2,borderDash:[2,2],pointRadius:3,pointBackgroundColor:C.blue,tension:.3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>" ₹"+fi(c.raw)+" Cr"}}},scales:{x:{ticks:{font:{size:10},color:mc,maxRotation:40},grid:{color:gc}},y:{ticks:{font:{size:10},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc}}}}});
+}
+
+function renderOvTable(yr,yi){
+  const rows=[...DEPTS_MAIN,"Total"].map(d=>{
+    const r=RAW[d][yi];const isTotal=d==="Total";
+    return `<tr class="${isTotal?"total-row":""}"><td>${d}</td><td>${fi(r.be)}</td><td>${fi(r.act)}</td><td class="pct-cell ${pctClass(r.pct)}">${fp(r.pct)}</td><td>${fi(r.be-r.act)}</td></tr>`;
+  }).join("");
+  document.getElementById("ovTable").innerHTML=`<thead><tr><th>Department</th><th>Budget Estimate</th><th>Actual Receipts</th><th>% Achievement</th><th>Gap (₹ Cr)</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderExecutive(){
+  const d=RAW["Total"];
+  const totalBE=d.slice(0,9).reduce((s,r)=>s+r.be,0);
+  const totalAct=d.slice(0,9).reduce((s,r)=>s+r.act,0);
+  const avgAch=(d.slice(0,9).reduce((s,r)=>s+r.pct,0)/9).toFixed(1);
+  const bestYr=d.slice(0,9).reduce((a,r)=>r.pct>a.pct?r:a);
+  const worstYr=d.slice(0,9).reduce((a,r)=>r.pct<a.pct?r:a);
+  const cagr=((Math.pow(d[8].act/d[0].act,1/8)-1)*100).toFixed(1);
+
+  document.getElementById("execStats").innerHTML=[
+    {n:"₹"+fi(totalBE)+" Cr",l:"Total Budget Estimate (9 yrs)"},
+    {n:"₹"+fi(totalAct)+" Cr",l:"Total Actual Receipts (9 yrs)"},
+    {n:avgAch+"%",l:"Average Achievement Rate"},
+    {n:bestYr.y,l:"Best Achievement Year ("+bestYr.pct+"%)",},
+    {n:worstYr.y,l:"Lowest Achievement Year ("+worstYr.pct+"%)"},
+    {n:cagr+"%",l:"CAGR — Actual Receipts (2017-25)"},
+  ].map(s=>`<div class="exec-stat"><div class="num">${s.n}</div><div class="lbl">${s.l}</div></div>`).join("");
+
+  const tl=document.getElementById("execTimeline");
+  tl.innerHTML=d.slice(0,9).map(r=>{
+    const best=r.y==="2018-19",worst=r.y==="2020-21";
+    const col=r.pct>=90?C.green:r.pct>=70?C.org:C.red;
+    return `<div class="tl-year ${best?"best":worst?"worst":""}"><div class="yr">${r.y}</div><div class="pct" style="color:${col}">${r.pct.toFixed(1)}%</div><div class="sub">₹${fk(r.act)} Cr</div></div>`;
+  }).join("");
+
+  destroyC("execPie");
+  const yi8=8;
+  const vals=DEPTS_MAIN.map(d=>RAW[d][yi8].act);
+  charts["execPie"]=new Chart(document.getElementById("execPie"),{type:"doughnut",data:{labels:DEPTS_MAIN,datasets:[{data:vals,backgroundColor:DEPT_COLORS,borderWidth:2,borderColor:"#fff"}]},options:{responsive:true,maintainAspectRatio:false,cutout:"60%",plugins:{legend:{position:"right",labels:{font:{size:10},boxWidth:10,padding:6}}}}});
+
+  destroyC("execBar");
+  const yl=YEARS.slice(0,-1);
+  charts["execBar"]=new Chart(document.getElementById("execBar"),{type:"bar",data:{labels:yl,datasets:[
+    {label:"Budget Estimate",data:yl.map(y=>RAW["Total"][YEARS.indexOf(y)].be),backgroundColor:"rgba(216,92,0,.2)",borderColor:C.org,borderWidth:1.5,borderRadius:3},
+    {label:"Actual Receipts",data:yl.map(y=>RAW["Total"][YEARS.indexOf(y)].act),backgroundColor:C.org2,borderColor:"#D06010",borderWidth:1,borderRadius:3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:40},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc}}}}});
+
+  const rows=YEARS.map((y,yi)=>{
+    const tot=RAW["Total"][yi];
+    return `<tr${y==="2026-27"?' style="opacity:.6"':''}><td>${y}</td>${DEPTS_MAIN.map(d=>`<td>${fi(RAW[d][yi].act)}</td>`).join("")}<td style="font-weight:700">${fi(tot.act)}</td><td class="pct-cell ${pctClass(tot.pct)}">${fp(tot.pct)}</td></tr>`;
+  }).join("");
+  document.getElementById("fullTable").innerHTML=`<thead><tr><th>Year</th>${DEPTS_MAIN.map(d=>`<th>${d}</th>`).join("")}<th>Total</th><th>Achievement</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderCompare(){
+  const y1=document.getElementById("cmpYear1").value;
+  const y2=document.getElementById("cmpYear2").value;
+  const yi1=YEARS.indexOf(y1),yi2=YEARS.indexOf(y2);
+  const t1=RAW["Total"][yi1],t2=RAW["Total"][yi2];
+
+  document.getElementById("cmpCards").innerHTML=[y1,y2].map((y,i)=>{
+    const yi=i===0?yi1:yi2,t=RAW["Total"][yi];
+    return `<div class="cmp-year-card"><div class="cmp-yr">${y}</div>
+      ${DEPTS_MAIN.map(d=>`<div class="cmp-row"><span>${d}</span><span><strong>₹${fi(RAW[d][yi].act)}</strong> <span class="pct-cell ${pctClass(RAW[d][yi].pct)}" style="font-size:11px">(${fp(RAW[d][yi].pct)})</span></span></div>`).join("")}
+      <div class="cmp-row"><span>Total OTR</span><span><strong>₹${fi(t.act)} Cr</strong> <span class="pct-cell ${pctClass(t.pct)}" style="font-size:11px">(${fp(t.pct)})</span></span></div>
+      </div>`;
+  }).join("");
+
+  destroyC("cmpBar");
+  charts["cmpBar"]=new Chart(document.getElementById("cmpBar"),{type:"bar",data:{labels:DEPTS_MAIN,datasets:[
+    {label:y1,data:DEPTS_MAIN.map(d=>RAW[d][yi1].act),backgroundColor:C.org,borderRadius:4,borderWidth:0},
+    {label:y2,data:DEPTS_MAIN.map(d=>RAW[d][yi2].act),backgroundColor:C.org3,borderRadius:4,borderWidth:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:35},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc}}}}});
+
+  destroyC("cmpAch");
+  charts["cmpAch"]=new Chart(document.getElementById("cmpAch"),{type:"bar",data:{labels:DEPTS_MAIN,datasets:[
+    {label:y1,data:DEPTS_MAIN.map(d=>RAW[d][yi1].pct),backgroundColor:C.org,borderRadius:4,borderWidth:0},
+    {label:y2,data:DEPTS_MAIN.map(d=>RAW[d][yi2].pct),backgroundColor:C.org3,borderRadius:4,borderWidth:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:35},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>v+"%"},grid:{color:gc}}}}});
+
+  const diffs=DEPTS_MAIN.map(d=>+(RAW[d][yi2].act-RAW[d][yi1].act).toFixed(0));
+  destroyC("cmpDiff");
+  charts["cmpDiff"]=new Chart(document.getElementById("cmpDiff"),{type:"bar",data:{labels:DEPTS_MAIN,datasets:[{label:"Change (₹ Cr)",data:diffs,backgroundColor:diffs.map(v=>v>=0?C.green:C.red),borderRadius:4,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>"₹"+fi(c.raw)+" Cr"}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:35},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc}}}}});
+
+  const cmpRows=[...DEPTS_MAIN,"Total"].map(d=>{
+    const r1=RAW[d][yi1],r2=RAW[d][yi2];
+    const diff=r2.act-r1.act,chg=(r1.act>0?(diff/r1.act*100).toFixed(1):null);
+    const isTotal=d==="Total";
+    return `<tr class="${isTotal?"total-row":""}"><td>${d}</td><td>${fi(r1.act)}</td><td>${fp(r1.pct)}</td><td>${fi(r2.act)}</td><td>${fp(r2.pct)}</td><td class="${diff>=0?"pct-hi":"pct-lo"}">${diff>=0?"▲":"▼"} ₹${fi(Math.abs(diff))} Cr</td><td class="${diff>=0?"pct-hi":"pct-lo"}">${chg?chg+"%":"—"}</td></tr>`;
+  }).join("");
+  document.getElementById("cmpTable").innerHTML=`<thead><tr><th>Department</th><th>Actual ${y1}</th><th>Ach ${y1}</th><th>Actual ${y2}</th><th>Ach ${y2}</th><th>Change (₹ Cr)</th><th>Change %</th></tr></thead><tbody>${cmpRows}</tbody>`;
+}
+
+function buildDeptSelector(){
+  document.getElementById("deptSelector").innerHTML=DEPTS_MAIN.map(d=>`<button class="dept-btn${d===activeDept?" active":""}" onclick="setActiveDept('${d}')">${d}</button>`).join("");
+}
+
+function setActiveDept(d){activeDept=d;buildDeptSelector();renderDeepDive();}
+
+function renderDeepDive(){
+  const d=activeDept;
+  const data=RAW[d];
+  const complete=data.slice(0,9);
+  const maxAct=Math.max(...complete.map(r=>r.act));
+  const minAct=Math.min(...complete.map(r=>r.act));
+  const avgPct=(complete.reduce((s,r)=>s+r.pct,0)/complete.length).toFixed(1);
+  const latest=data[8];
+
+  document.getElementById("deptStats").innerHTML=[
+    {v:"₹"+fi(latest.be)+" Cr",l:"2025-26 Budget Estimate"},
+    {v:"₹"+fi(latest.act)+" Cr",l:"2025-26 Actual Receipts"},
+    {v:latest.pct.toFixed(1)+"%",l:"2025-26 Achievement",p:latest.pct},
+    {v:avgPct+"%",l:"Avg Achievement (9 yrs)",p:+avgPct},
+  ].map(s=>`<div class="mini-stat"><div class="ms-val">${s.v}</div><div class="ms-lbl">${s.l}</div>${s.p!=null?`<div class="progress-bar"><div class="progress-fill" style="width:${Math.min(100,s.p)}%;background:${s.p>=90?C.green:s.p>=70?C.org:C.red}"></div></div>`:""}</div>`).join("");
+
+  document.getElementById("ddChartTitle").textContent=`${d} — Budget Estimate vs Actual Receipts`;
+
+  destroyC("ddBar");
+  charts["ddBar"]=new Chart(document.getElementById("ddBar"),{type:"bar",data:{labels:YEARS,datasets:[
+    {label:"Budget Estimate",data:data.map(r=>r.be),backgroundColor:"rgba(216,92,0,.2)",borderColor:C.org,borderWidth:1.5,borderRadius:4},
+    {label:"Actual Receipts",data:data.map(r=>r.act),backgroundColor:C.org2,borderColor:"#D06010",borderWidth:1,borderRadius:4}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}},tooltip:{callbacks:{label:c=>" ₹"+fi(c.raw)+" Cr"}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:40},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc}}}}});
+
+  destroyC("ddPct");
+  const pcts=data.map(r=>r.pct);
+  charts["ddPct"]=new Chart(document.getElementById("ddPct"),{type:"line",data:{labels:YEARS,datasets:[{label:"% Achievement",data:pcts,borderColor:C.org,backgroundColor:"rgba(216,92,0,.08)",fill:true,borderWidth:2.5,pointRadius:5,pointBackgroundColor:pcts.map(p=>p>=90?C.green:p>=70?C.org:C.red),tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(1)+"%"}},annotation:{annotations:{line100:{type:"line",yMin:100,yMax:100,borderColor:"rgba(26,122,74,.4)",borderWidth:1.5,borderDash:[4,3]}}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:40},grid:{color:gc}},y:{ticks:{font:{size:9},color:mc,callback:v=>v+"%"},grid:{color:gc}}}}});
+
+  destroyC("ddGrowth");
+  const growVals=YEARS.slice(1).map((y,i)=>{const cur=data[i+1].act,prv=data[i].act;return prv>0?+((cur-prv)/prv*100).toFixed(1):0;});
+  charts["ddGrowth"]=new Chart(document.getElementById("ddGrowth"),{type:"bar",data:{labels:YEARS.slice(1),datasets:[{label:"YoY Growth %",data:growVals,backgroundColor:growVals.map(v=>v>=0?C.org:C.red),borderRadius:3,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw.toFixed(1)+"%"}}},scales:{x:{ticks:{font:{size:9},color:mc,maxRotation:40},grid:{display:false}},y:{ticks:{font:{size:9},color:mc,callback:v=>v+"%"},grid:{color:gc}}}}});
+
+  const rows=data.map(r=>`<tr><td>${r.y}</td><td>${fi(r.be)}</td><td>${fi(r.act)}</td><td class="pct-cell ${pctClass(r.pct)}">${fp(r.pct)}</td><td class="${(r.be-r.act)>0?"pct-lo":"pct-hi"}">${fi(r.be-r.act)}</td></tr>`).join("");
+  document.getElementById("ddTable").innerHTML=`<thead><tr><th>Year</th><th>Budget Estimate (₹ Cr)</th><th>Actual Receipts (₹ Cr)</th><th>% Achievement</th><th>Gap (₹ Cr)</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function renderCombo(){
+  const d=document.getElementById("comboDeptSel").value;
+  const data=RAW[d];
+  document.getElementById("comboTitle").textContent=`${d} — Budget, Actual Receipts & Achievement Rate`;
+  document.getElementById("comboStats").innerHTML=[
+    {n:fi(Math.max(...data.map(r=>r.be))),l:"Peak Budget Estimate (₹ Cr)(2026)"},
+    {n:fi(Math.max(...data.slice(0,9).map(r=>r.act))),l:"Peak Actual Receipts (₹ Cr)(2025)"},
+    {n:fp(data.slice(0,9).reduce((a,r)=>a+r.pct,0)/9),l:"Average Achievement (9 yrs)"},
+  ].map(s=>`<div class="card" style="text-align:center;padding:14px"><div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--org)">${s.n}</div><div style="font-size:11px;color:var(--ink3);margin-top:4px">${s.l}</div></div>`).join("");
+
+  destroyC("combo");
+  charts["combo"]=new Chart(document.getElementById("comboChart"),{data:{labels:YEARS,datasets:[
+    {type:"bar",label:"Budget Estimate",data:data.map(r=>r.be),backgroundColor:"rgba(216,92,0,.22)",borderColor:C.org,borderWidth:1.5,borderRadius:5,yAxisID:"y"},
+    {type:"bar",label:"Actual Receipts",data:data.map(r=>r.act),backgroundColor:C.org2,borderColor:"#C06010",borderWidth:1,borderRadius:5,yAxisID:"y"},
+    {type:"line",label:"% Achievement",data:data.map(r=>r.pct),borderColor:C.green,backgroundColor:"transparent",borderWidth:2.5,pointRadius:5,pointBackgroundColor:data.map(r=>r.pct>=90?C.green:r.pct>=70?C.org:C.red),tension:.35,yAxisID:"y2"}
+  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{labels:{font:{size:11},boxWidth:12}},tooltip:{callbacks:{label:c=>c.datasetIndex<2?" ₹"+fi(c.raw)+" Cr":" "+c.raw.toFixed(1)+"%"}}},scales:{x:{ticks:{font:{size:10},color:mc,maxRotation:40},grid:{color:gc}},y:{position:"left",ticks:{font:{size:10},color:mc,callback:v=>"₹"+fk(v)},grid:{color:gc},title:{display:true,text:"₹ Crore",font:{size:10},color:mc}},y2:{position:"right",min:0,max:220,ticks:{font:{size:10},color:C.green,callback:v=>v+"%"},grid:{display:false},title:{display:true,text:"% Achievement",font:{size:10},color:C.green}}}}});
+
+  const rows=data.map(r=>`<tr><td>${r.y}</td><td>${fi(r.be)}</td><td>${fi(r.act)}</td><td class="pct-cell ${pctClass(r.pct)}">${fp(r.pct)}</td><td class="${(r.be-r.act)>0?"pct-lo":"pct-hi"}">${fi(r.be-r.act)}</td></tr>`).join("");
+  document.getElementById("comboTable").innerHTML=`<thead><tr><th>Year</th><th>Budget Estimate</th><th>Actual Receipts</th><th>% Achievement</th><th>Gap (₹ Cr)</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  event.target.classList.add("active");
+  if(id==="executive"&&!charts["execPie"])renderExecutive();
+  if(id==="compare")renderCompare();
+  if(id==="deepdive"){buildDeptSelector();renderDeepDive();}
+  if(id==="combo")renderCombo();
+}
+
+function downloadHTML(){
+  const blob=new Blob([document.documentElement.outerHTML],{type:"text/html"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="UP_OTR_Dashboard.html";a.click();
+}
+
+populateSelects();
+buildHeaderKpis();
+renderOverview();
+</script>
+</body>
+</html>
