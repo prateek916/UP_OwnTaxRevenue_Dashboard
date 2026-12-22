@@ -32,7 +32,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--surface);color:va
 /* NAV */
 .topbar{background:var(--dark);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
 .topbar-brand{display:flex;align-items:center;gap:10px}
-.topbar-brand .dot{width:10px;height:10px;border-radius:50%;background:var(--org2)}
+.topbar-brand img{width:46px;height:46px;object-fit:contain;border-radius: 50%;display:block}
 .topbar-brand span{color:#fff;font-size:13px;font-weight:600;letter-spacing:.3px}
 .nav-tabs{display:flex;gap:2px}
 .nav-tab{padding:6px 14px;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);border:none;background:transparent;cursor:pointer;border-radius:6px;transition:all .15s}
@@ -48,13 +48,13 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--surface);color:va
 .state-header-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
 .state-hdr-text{flex:1;min-width:0}
 .state-hdr-logo{flex-shrink:0;display:flex;align-items:center;justify-content:flex-end}
-.state-eyebrow{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--org3);margin-bottom:8px}
+.state-eyebrow{font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--org3);margin-bottom:8px}
 .state-title{font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:6px}
-.state-subtitle{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:1.5rem}
+.state-subtitle{font-size:14px;color:rgba(255,255,255,.55);margin-bottom:1.5rem}
 .header-kpis{display:flex;gap:2rem;flex-wrap:wrap}
 .hkpi{border-left:2px solid var(--org2);padding-left:12px}
-.hkpi-val{font-size:22px;font-weight:700;color:#fff;line-height:1}
-.hkpi-lbl{font-size:10px;font-weight:500;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+.hkpi-val{font-size:24px;font-weight:700;color:#fff;line-height:1}
+.hkpi-lbl{font-size:12px;font-weight:500;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
 
 /* PAGES */
 .page{display:none;padding:1.5rem 2rem;max-width:1200px;margin:0 auto}
@@ -70,9 +70,9 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--surface);color:va
 .kpi-card:hover{box-shadow:0 4px 20px rgba(216,92,0,.12);transform:translateY(-2px)}
 .kpi-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rad-lg) var(--rad-lg) 0 0}
 .kpi-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;background:var(--org4)}
-.kpi-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--ink3);margin-bottom:4px}
-.kpi-value{font-size:22px;font-weight:700;color:var(--ink);line-height:1}
-.kpi-sub{font-size:11px;color:var(--ink3);margin-top:5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.kpi-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--ink3);margin-bottom:4px}
+.kpi-value{font-size:24px;font-weight:700;color:var(--ink);line-height:1}
+.kpi-sub{font-size:12px;color:var(--ink3);margin-top:5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
 .pill-up{background:#E8F5EE;color:#1A7A4A}
 .pill-dn{background:#FDECEA;color:#C0392B}
@@ -219,6 +219,7 @@ select:focus{border-color:var(--org2)}
 <nav class="topbar">
   <div class="topbar-brand">
     <div class="dot"></div>
+            <img src="logo.png" alt="Uttar Pradesh government emblem">
     <span>UP Finance Department</span>
   </div>
   <div class="nav-tabs">
@@ -573,7 +574,7 @@ function renderOverview(){
     {icon:"💰",lbl:"Budget Estimate",val:"₹"+fi(tot.be)+" Cr",sub:yr,pill:null,ac:"#D85C00"},
     {icon:"✅",lbl:"Actual Receipts",val:"₹"+fi(tot.act)+" Cr",sub:"Realised",pill:grw?{t:(+grw>0?"▲ ":"▼ ")+Math.abs(grw)+"%",up:+grw>0}:null,ac:"#F07820"},
     {icon:"🎯",lbl:"% Achievement",val:tot.pct.toFixed(1)+"%",sub:"vs budget",pill:{t:tot.pct>=80?"On Track":tot.pct>=60?"Moderate":"Low",up:tot.pct>=80,neu:tot.pct>=60&&tot.pct<80},ac:"#FFB067"},
-    {icon:"🏆",lbl:"Top Contributor",val:topD,sub:"Highest actual receipts",pill:{t:"₹"+fk(RAW[topD][yi].act)+" Cr",up:true},ac:"#1A7A4A"},
+    {icon:"🏆",lbl:"Top Contributor",val:topD,sub:"Highest actual receipts",pill:{t:"₹"+fi(RAW[topD][yi].act)+" Cr",up:true},ac:"#1A7A4A"},
     {icon:"📈",lbl:"Best Achievement",val:bestA,sub:fp(RAW[bestA][yi].pct)+" of budget",pill:{t:RAW[bestA][yi].pct.toFixed(1)+"%",up:true},ac:"#1565C0"},
     {icon:"📉",lbl:"Revenue Gap",val:"₹"+fi(tot.be-tot.act)+" Cr",sub:"Shortfall from BE",pill:{t:((tot.be-tot.act)/tot.be*100).toFixed(1)+"% of BE",up:false},ac:"#C0392B"},
   ].map(k=>`<div class="kpi-card"><div class="kpi-accent" style="background:${k.ac}"></div><div class="kpi-icon">${k.icon}</div><div class="kpi-label">${k.lbl}</div><div class="kpi-value">${k.val}</div><div class="kpi-sub"><span>${k.sub}</span>${k.pill?`<span class="pill ${k.pill.neu?"pill-neu":k.pill.up?"pill-up":"pill-dn"}">${k.pill.t}</span>`:""}</div></div>`).join("");
