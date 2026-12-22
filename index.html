@@ -150,6 +150,54 @@ select:focus{border-color:var(--org2)}
 /* COMBO CHART */
 .combo-wrap{position:relative;height:320px}
 
+/* FOOTER */
+.dashboard-footer{
+  background:var(--dark);
+  color:rgba(255,255,255,.72);
+  border-top:3px solid var(--org);
+  margin-top:1.5rem;
+}
+.footer-inner{
+  max-width:1200px;
+  min-height:92px;
+  margin:0 auto;
+  padding:18px 2rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.footer-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.footer-mark{
+  width:10px;
+  height:36px;
+  border-radius:4px;
+  background:var(--org2);
+  flex-shrink:0;
+}
+.footer-title{
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:3px;
+}
+.footer-meta,
+.footer-period{
+  font-size:11px;
+  line-height:1.5;
+  color:#fff;
+}
+.footer-period{text-align:right}
+.footer-period strong{
+  display:block;
+  color:var(--org3);
+  font-size:12px;
+  margin-bottom:2px;
+}  
 /* RESPONSIVE */
 @media(max-width:700px){
   .kpi-grid,.exec-grid{grid-template-columns:repeat(2,1fr)}
@@ -436,6 +484,25 @@ select:focus{border-color:var(--org2)}
   </div>
 </div>
 
+<footer class="dashboard-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-mark" aria-hidden="true"></span>
+      <div>
+        <div class="footer-title">U.P. Finance Department</div>
+        <div class="footer-meta">Own Tax Revenue Dashboard · Finance Department | DFPR | All Rights Reserved
+          <br>© Government of Uttar Pradesh</br>
+          Figures are for decision-support purposes; for statutory reporting, always refer to the original revenue receipts.
+        </div>
+      </div>
+    </div>
+    <div class="footer-period">
+      <strong>Data Coverage</strong>
+      2017-18 to 2026-27 <br>· Values in ₹ Crore</br>
+    </div>
+  </div>
+</footer>
+  
 <script>
 const RAW = {
   "Trade Tax":[{y:"2017-18",be:65000,act:56486.48,pct:87.0},{y:"2018-19",be:71500,act:69905.87,pct:97.8},{y:"2019-20",be:77640.1,act:67749.54,pct:87.3},{y:"2020-21",be:91568,act:64987.08,pct:71.0},{y:"2021-22",be:104385,act:81652.29,pct:78.2},{y:"2022-23",be:124477.05,act:96120.08,pct:77.2},{y:"2023-24",be:150000,act:106272.44,pct:70.8},{y:"2024-25",be:156981.89,act:114969.49,pct:73.2},{y:"2025-26",be:175725,act:115574.19,pct:65.8},{y:"2026-27",be:198071,act:86361,pct:43.6}],
@@ -489,7 +556,7 @@ function buildHeaderKpis(){
     <div class="hkpi"><div class="hkpi-val">₹${fi(last.act)} Cr</div><div class="hkpi-lbl">2025-26 Actual OTR</div></div>
     <div class="hkpi"><div class="hkpi-val">${last.pct.toFixed(1)}%</div><div class="hkpi-lbl">2025-26 Achievement</div></div>
     <div class="hkpi"><div class="hkpi-val">${cagr}%</div><div class="hkpi-lbl">CAGR (2017-25)</div></div>
-    <div class="hkpi"><div class="hkpi-val">₹${fi(RAW["Total"][9].be)} Cr</div><div class="hkpi-lbl">2026-27 Budget Target</div></div>
+    <div class="hkpi"><div class="hkpi-val">₹${fi(RAW["Total"][9].be)} Cr</div><div class="hkpi-lbl">2026-27 Budget Estimate</div></div>
   `;
 }
 
