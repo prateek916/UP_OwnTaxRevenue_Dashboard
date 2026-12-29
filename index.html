@@ -38,7 +38,7 @@ body.intro-active{overflow:hidden}
   align-items:center;
   justify-content:center;
   gap:20px;
-  background:linear-gradient(145deg,#F07820 0%,#D85C00 100%);
+  background:linear-gradient(145deg,#f1b17c 0%,#cc610f 100%);
   color:#fff;
   opacity:1;
   transition:opacity .25s ease;
@@ -124,7 +124,7 @@ body.intro-active{overflow:hidden}
 /* CONTROLS */
 .ctrl-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
 .ctrl-group{display:flex;align-items:center;gap:6px}
-.ctrl-label{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.ctrl-label{font-size:14px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
 select{font-size:12px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--white);color:var(--ink);font-family:inherit;cursor:pointer;outline:none;transition:border-color .15s}
 select:focus{border-color:var(--org2)}
 .divider{width:1px;height:24px;background:var(--border)}
@@ -253,7 +253,10 @@ select:focus{border-color:var(--org2)}
 <body class="intro-active">
 <div class="intro-screen" id="introScreen" role="status" aria-live="polite">
   <img class="intro-logo" src="logo.png" alt="Uttar Pradesh government emblem">
-  <div class="intro-title">Uttar Pradesh - Own Tax Revenue</div>
+  <div class="intro-title">Uttar Pradesh — Own Tax Revenue Dashboard
+  <br>Budget Estimates · Actual Receipts · % Achievement</br>
+    <br>FY 2017-18 to 2026-27 (Till November,2026)</br>
+  </div>
 </div>
 <script>
 window.setTimeout(function(){
@@ -271,7 +274,7 @@ window.setTimeout(function(){
   <div class="topbar-brand">
     <div class="dot"></div>
             <img src="logo.png" alt="Uttar Pradesh government emblem">
-    <span>U.P. Finance Department</span>
+    <span>Finance Department, Uttar Pradesh</span>
   </div>
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="showPage('overview')">Overview</button>
@@ -316,7 +319,7 @@ window.setTimeout(function(){
   <br>
   <div class="ctrl-row">
     <div class="ctrl-group">
-      <span class="ctrl-label">Year</span>
+      <span class="ctrl-label"> Financial Year :</span>
       <select id="ovYearSel" onchange="renderOverview()"></select>
     </div>
   </div>
@@ -539,7 +542,6 @@ window.setTimeout(function(){
 <footer class="dashboard-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <span class="footer-mark" aria-hidden="true"></span>
       <img src="logo.png" alt="Uttar Pradesh government emblem" style="
     display: flex;
   align-items: center;
@@ -552,7 +554,7 @@ window.setTimeout(function(){
     margin-left: auto;
   ">
       <div>
-        <div class="footer-title">U.P. Finance Department</div>
+        <div class="footer-title">Finance Department, Uttar Pradesh</div>
         <div class="footer-meta">Own Tax Revenue Dashboard · Finance Department | DFPR | All Rights Reserved
           <br>© Government of Uttar Pradesh</br>
           Figures are for decision-support purposes; for statutory reporting, always refer to the original revenue receipts.
