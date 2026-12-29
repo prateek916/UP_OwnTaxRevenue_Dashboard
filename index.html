@@ -28,6 +28,42 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',system-ui,sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+body.intro-active{overflow:hidden}
+.intro-screen{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  background:linear-gradient(145deg,#F07820 0%,#D85C00 100%);
+  color:#fff;
+  opacity:1;
+  transition:opacity .25s ease;
+}
+.intro-screen.is-leaving{opacity:0;pointer-events:none}
+.intro-logo{
+  width:132px;
+  height:132px;
+  padding:6px;
+  border:3px solid rgba(255,255,255,.82);
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 12px 36px rgba(75,30,0,.24);
+  object-fit:contain;
+}
+.intro-title{
+  padding:0 20px;
+  font-size:clamp(20px,4vw,32px);
+  font-weight:700;
+  letter-spacing:.2px;
+  text-align:center;
+}
+@media(prefers-reduced-motion:reduce){
+  .intro-screen{transition:none}
+}
 
 /* NAV */
 .topbar{background:var(--dark);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
@@ -214,13 +250,28 @@ select:focus{border-color:var(--org2)}
 </style>
 </head>
 <body>
-
+<body class="intro-active">
+<div class="intro-screen" id="introScreen" role="status" aria-live="polite">
+  <img class="intro-logo" src="logo.png" alt="Uttar Pradesh government emblem">
+  <div class="intro-title">Uttar Pradesh - Own Tax Revenue</div>
+</div>
+<script>
+window.setTimeout(function(){
+  var introScreen=document.getElementById("introScreen");
+  introScreen.classList.add("is-leaving");
+  window.setTimeout(function(){
+    introScreen.remove();
+    document.body.classList.remove("intro-active");
+  },250);
+},2750);
+</script>
+  
 <!-- TOP NAV -->
 <nav class="topbar">
   <div class="topbar-brand">
     <div class="dot"></div>
             <img src="logo.png" alt="Uttar Pradesh government emblem">
-    <span>UP Finance Department</span>
+    <span>U.P. Finance Department</span>
   </div>
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="showPage('overview')">Overview</button>
@@ -323,7 +374,7 @@ select:focus{border-color:var(--org2)}
     <div class="table-wrap">
       <table class="data-table" id="ovTable"></table>
     </div>
-  </div>
+  </div><span style="color:--org2">Trade Tax = GST + VAT (shown as a sub-total). </span>
 </div>
 
 <!-- =================== PAGE: EXECUTIVE SUMMARY =================== -->
@@ -357,7 +408,7 @@ select:focus{border-color:var(--org2)}
     </div>
     <div>
       <div class="card">
-        <div class="card-title">Dept. share in Total OTR — 2024-25</div>
+        <div class="card-title">Dept. share in Total OTR — 2025-26</div>
         <div class="card-sub">Actual receipts composition</div>
         <div style="position:relative;height:220px"><canvas id="execPie" role="img" aria-label="Pie chart department share 2024-25"></canvas></div>
       </div>
@@ -489,6 +540,17 @@ select:focus{border-color:var(--org2)}
   <div class="footer-inner">
     <div class="footer-brand">
       <span class="footer-mark" aria-hidden="true"></span>
+      <img src="logo.png" alt="Uttar Pradesh government emblem" style="
+    display: flex;
+  align-items: center;
+  justify-content: space-between;
+    height: 70px;
+    width: 70px;
+    border-radius: 50%;
+    padding: 4px;
+    display: block;
+    margin-left: auto;
+  ">
       <div>
         <div class="footer-title">U.P. Finance Department</div>
         <div class="footer-meta">Own Tax Revenue Dashboard · Finance Department | DFPR | All Rights Reserved
