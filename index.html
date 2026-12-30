@@ -568,7 +568,7 @@ window.setTimeout(function(){
     </div>
     <div class="footer-period">
       <strong>Data Coverage</strong>
-      2017-18 to 2026-27 <br>· Values in ₹ Crore</br>
+      F.Y. 2017-18 to 2026-27 <br>· Values in ₹ Crore</br>
     </div>
   </div>
 </footer>
@@ -854,8 +854,8 @@ function renderCombo(){
   const data=RAW[d];
   document.getElementById("comboTitle").textContent=`${d} — Budget, Actual Receipts & Achievement Rate`;
   document.getElementById("comboStats").innerHTML=[
-    {n:fi(Math.max(...data.map(r=>r.be))),l:"Peak Budget Estimate (₹ Cr)(2026)"},
-    {n:fi(Math.max(...data.slice(0,9).map(r=>r.act))),l:"Peak Actual Receipts (₹ Cr)(2025)"},
+    {n:fi(Math.max(...data.map(r=>r.be))),l:"Peak Budget Estimate F.Y. 2026-27 · ₹ Cr"},
+    {n:fi(Math.max(...data.slice(0,9).map(r=>r.act))),l:"Peak Actual Receipts F.Y. 2025-26 · ₹ Cr"},
     {n:fp(data.slice(0,9).reduce((a,r)=>a+r.pct,0)/9),l:"Average Achievement (9 yrs)"},
   ].map(s=>`<div class="card" style="text-align:center;padding:14px"><div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--org)">${s.n}</div><div style="font-size:11px;color:var(--ink3);margin-top:4px">${s.l}</div></div>`).join("");
 
