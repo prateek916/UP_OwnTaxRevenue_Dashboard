@@ -644,7 +644,7 @@ function renderOverview(){
   document.getElementById("ovKpiGrid").innerHTML=[
     {icon:"💰",lbl:"Budget Estimate",val:"₹"+fi(tot.be)+" Cr",sub:yr,pill:null,ac:"#D85C00"},
     {icon:"✅",lbl:"Actual Receipts",val:"₹"+fi(tot.act)+" Cr",sub:"Realised",pill:grw?{t:(+grw>0?"▲ ":"▼ ")+Math.abs(grw)+"%"+" YoY",up:+grw>0}:null,ac:"#F07820"},
-    {icon:"🎯",lbl:"% Achievement",val:tot.pct.toFixed(1)+"%",sub:"vs budget",pill:{t:tot.pct>=80?"On Track":tot.pct>=60?"Moderate":"Low",up:tot.pct>=80,neu:tot.pct>=60&&tot.pct<80},ac:"#FFB067"},
+    {icon:"🎯",lbl:"% Achievement",val:tot.pct.toFixed(1)+"%",sub:"vs budget",pill:{t:tot.pct>=75?"On Track":tot.pct>=60?"Moderate":"Low",up:tot.pct>=80,neu:tot.pct>=60&&tot.pct<80},ac:"#FFB067"},
     {icon:"🏆",lbl:"Top Contributor",val:topD,sub:"Highest actual receipts",pill:{t:"₹"+fi(RAW[topD][yi].act)+" Cr",up:true},ac:"#1A7A4A"},
     {icon:"📈",lbl:"Best Achievement",val:bestA,sub:fp(RAW[bestA][yi].pct)+" of budget",pill:{t:RAW[bestA][yi].pct.toFixed(1)+"%",up:true},ac:"#1565C0"},
     {icon:"📉",lbl:"Revenue Gap",val:"₹"+fi(tot.be-tot.act)+" Cr",sub:"Shortfall from BE",pill:{t:((tot.be-tot.act)/tot.be*100).toFixed(1)+"% of BE",up:false},ac:"#C0392B"},
