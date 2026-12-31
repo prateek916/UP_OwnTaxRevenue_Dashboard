@@ -477,7 +477,7 @@ window.setTimeout(function(){
     <div class="table-wrap">
       <table class="data-table" id="cmpTable"></table>
     </div>
-  </div>
+  </div><span style="color:--org2">Trade Tax = GST + VAT (shown as a sub-total). </span>
 </div>
 
 <!-- =================== PAGE: DEPT DEEP DIVE =================== -->
@@ -636,12 +636,14 @@ function renderOverview(){
   const tot=RAW["Total"][yi];
   const prev=yi>0?RAW["Total"][yi-1]:null;
   const grw=prev&&prev.act>0?((tot.act-prev.act)/prev.act*100).toFixed(1):null;
-  const topD=DEPTS_MAIN.reduce((a,d)=>RAW[d][yi].act>(RAW[a]?.[yi]?.act??0)?d:a,DEPTS_MAIN[0]);
+  const contributorDepts=DEPTS_MAIN.filter(d=>d!="Trade Tax");
+  const topD=contributorDepts.reduce((a,d)=>RAW[d][yi].act>(RAW[a]?.[yi]?.act??0)?d:a,contributorDepts[0]);
+ <!-- const topD=DEPTS_MAIN.reduce((a,d)=>RAW[d][yi].act>(RAW[a]?.[yi]?.act??0)?d:a,DEPTS_MAIN[0]);-->
   const bestA=DEPTS_MAIN.reduce((a,d)=>RAW[d][yi].pct>(RAW[a]?.[yi]?.pct??0)?d:a,DEPTS_MAIN[0]);
 
   document.getElementById("ovKpiGrid").innerHTML=[
     {icon:"💰",lbl:"Budget Estimate",val:"₹"+fi(tot.be)+" Cr",sub:yr,pill:null,ac:"#D85C00"},
-    {icon:"✅",lbl:"Actual Receipts",val:"₹"+fi(tot.act)+" Cr",sub:"Realised",pill:grw?{t:(+grw>0?"▲ ":"▼ ")+Math.abs(grw)+"%",up:+grw>0}:null,ac:"#F07820"},
+    {icon:"✅",lbl:"Actual Receipts",val:"₹"+fi(tot.act)+" Cr",sub:"Realised",pill:grw?{t:(+grw>0?"▲ ":"▼ ")+Math.abs(grw)+"%"+" YoY",up:+grw>0}:null,ac:"#F07820"},
     {icon:"🎯",lbl:"% Achievement",val:tot.pct.toFixed(1)+"%",sub:"vs budget",pill:{t:tot.pct>=80?"On Track":tot.pct>=60?"Moderate":"Low",up:tot.pct>=80,neu:tot.pct>=60&&tot.pct<80},ac:"#FFB067"},
     {icon:"🏆",lbl:"Top Contributor",val:topD,sub:"Highest actual receipts",pill:{t:"₹"+fi(RAW[topD][yi].act)+" Cr",up:true},ac:"#1A7A4A"},
     {icon:"📈",lbl:"Best Achievement",val:bestA,sub:fp(RAW[bestA][yi].pct)+" of budget",pill:{t:RAW[bestA][yi].pct.toFixed(1)+"%",up:true},ac:"#1565C0"},
